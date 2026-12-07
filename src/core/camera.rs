@@ -199,15 +199,6 @@ impl Camera {
     }
 
 
-    fn initialize() {
-
-        todo!()
-    }
-
-    fn get_ray(&self, i: usize, j: usize) -> Ray {
-        todo!()
-    }
-
     fn get_ray_rand(&self, i: usize, j: usize, rng:  &mut SmallRng) -> Ray {
 
         let offset = Self::sample_square_rand(rng);

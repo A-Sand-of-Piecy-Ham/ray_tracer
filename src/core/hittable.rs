@@ -32,11 +32,6 @@ impl HitRecord {
         };
         (front_face, normal)
     }
-
-    pub fn new() -> Self {
-        todo!()
-        // Self::default()
-    }
 }
 
 pub trait Hittable {

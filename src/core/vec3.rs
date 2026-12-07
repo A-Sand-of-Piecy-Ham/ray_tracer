@@ -5,14 +5,6 @@ use rand::{rngs::SmallRng, Rng};
 
 
 
-/// TEST TEST
-/// 
-/// ```
-/// // Egg coding
-/// let egg = Vec3{1,1,1};
-/// ```
-/// 
-/// 
 #[derive(Default, Debug, Copy, Clone)]
 pub struct Vec3(pub f32, pub f32, pub f32);
 
