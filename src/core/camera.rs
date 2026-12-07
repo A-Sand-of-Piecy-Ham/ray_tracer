@@ -1,3 +1,6 @@
+// Adapted from "Ray Tracing in One Weekend" by Peter Shirley, Trevor David Black
+// and Steve Hollasch: https://raytracing.github.io/books/RayTracingInOneWeekend.html
+
 use std::cell::RefCell;
 use std::f32::INFINITY;
 use std::io::{BufWriter, Write};
