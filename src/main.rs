@@ -14,8 +14,6 @@ use core::Color;
 use core::util::*;
 use core::sphere::Sphere;
 use core::hittable_list::HittableList;
-use std::cell::RefCell;
-use std::io::{BufWriter, Write};
 use std::rc::Rc;
 
 use indicatif::ProgressBar;
@@ -52,20 +50,18 @@ fn main() {
     // World
 
     let mut world = HittableList::new();
-    let rng = RefCell::new(SmallRng::from_rng(&mut rand::rng()));
+    let mut rng = SmallRng::from_rng(&mut rand::rng());
 
     // let material = Rc::new(Material::Debug);
-    // let material = Rc::new(Material::RandomDiffuse(rng.clone(), Color(0.5,0.5,0.5)));
-    // let material = Rc::new(Material::LambertianDiffuseRandom {rng_cell: rng.clone(), albedo: Color(0.5,0.5,0.5)});
+    // let material = Rc::new(Material::RandomDiffuse(Color(0.5,0.5,0.5)));
+    // let material = Rc::new(Material::LambertianDiffuseRandom {albedo: Color(0.5,0.5,0.5)});
     let material_ground = Rc::new(Material::LambertianDiffuseRandom {
-        rng_cell: rng.clone(), 
         albedo: Color(0.8,0.8,0.0)
     });
-    let material_left = Rc::new(Material::Dielectric(1.50, rng.clone()));
-    let material_bubble = Rc::new(Material::Dielectric(1.0/1.50, rng.clone()));
-    let material_right = Rc::new(Material::MetalicFuzz(Color(0.8,0.6,0.2), 1.0, rng.clone()));
+    let material_left = Rc::new(Material::Dielectric(1.50));
+    let material_bubble = Rc::new(Material::Dielectric(1.0/1.50));
+    let material_right = Rc::new(Material::MetalicFuzz(Color(0.8,0.6,0.2), 1.0));
     let material_center = Rc::new(Material::LambertianDiffuseRandom {
-        rng_cell: rng.clone(), 
         albedo: Color(0.1,0.2,0.5)
     });
     
@@ -96,7 +92,7 @@ fn main() {
     let pixel_samples = 50;
 
 
-    let anti_aliasing = AntiAliasing::RandomSamples(pixel_samples, rng.clone());
+    let anti_aliasing = AntiAliasing::RandomSamples(pixel_samples);
 
     let fov = 90.0;
     let lookfrom = Point3(-2.0, 2.0, 1.0);
@@ -118,7 +114,7 @@ fn main() {
     // let camera = Camera::new_builder(aspect_ratio, image_width, max_bounces + 1, anti_aliasing, 90.0, lookat, lookfrom).build();
 
     // Hard-coded until the scene parser exists; the spec takes the name from the png line.
-    camera.render(&world).save("out.png").expect("failed to write out.png");
+    camera.render(&world, &mut rng).save("out.png").expect("failed to write out.png");
 
     // Render
 

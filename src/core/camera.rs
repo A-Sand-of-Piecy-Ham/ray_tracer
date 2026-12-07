@@ -1,7 +1,6 @@
 // Adapted from "Ray Tracing in One Weekend" by Peter Shirley, Trevor David Black
 // and Steve Hollasch: https://raytracing.github.io/books/RayTracingInOneWeekend.html
 
-use std::cell::RefCell;
 use std::f32::INFINITY;
 
 use image::RgbaImage;
@@ -30,11 +29,11 @@ use super::unit_vector;
 pub enum AntiAliasing {
     #[default]
     None,
-    RandomSamples(u16, RefCell<SmallRng>)
+    RandomSamples(u16)
 }
 
 impl AntiAliasing {
-    pub fn sample(&self, i: usize, j: usize, camera: &Camera, world: &HittableList) -> Color {
+    pub fn sample(&self, i: usize, j: usize, camera: &Camera, world: &HittableList, rng: &mut SmallRng) -> Color {
 
         match self {
             Self::None => {
@@ -46,19 +45,17 @@ impl AntiAliasing {
 
                 let ray = Ray{origin: camera.center, direction: ray_direction};
 
-                let pixel_color = Camera::ray_color(&ray, camera.max_depth, &world);
-                
+                let pixel_color = Camera::ray_color(&ray, camera.max_depth, &world, rng);
+
 
                 pixel_color
             }
-            Self::RandomSamples(num_samples, rng) => {
-                let rng = &mut rng.borrow_mut();
-
+            Self::RandomSamples(num_samples) => {
                 let mut pixel_color = Color(0., 0., 0.);
 
                 for _ in 0..*num_samples {
                     let ray = camera.get_ray_rand(i, j, rng);
-                    pixel_color += Camera::ray_color(&ray, camera.max_depth, world);
+                    pixel_color += Camera::ray_color(&ray, camera.max_depth, world, rng);
                 }
 
 
@@ -177,12 +174,13 @@ impl Camera {
     }
 
     /// Renders `world` into an RGBA image, one `sample` per pixel.
-    pub fn render(&self, world: &HittableList) -> RgbaImage {
+    /// All randomness (AA jitter, scattering) draws from `rng` in pixel order.
+    pub fn render(&self, world: &HittableList, rng: &mut SmallRng) -> RgbaImage {
         let bar = ProgressBar::new((self.image_height*self.image_width) as u64);
         let mut image = RgbaImage::new(self.image_width as u32, self.image_height as u32);
 
         for (i, j, pixel) in image.enumerate_pixels_mut() {
-            let pixel_color = self.anti_aliasing.sample(i as usize, j as usize, self, world);
+            let pixel_color = self.anti_aliasing.sample(i as usize, j as usize, self, world, rng);
             // Every ray currently hits geometry or the sky, so coverage is always full.
             *pixel = to_rgba8(pixel_color, 1.0);
             bar.inc(1);
@@ -210,7 +208,7 @@ impl Camera {
         Vec3(rng.random::<f32>() - 0.5, rng.random::<f32>() - 0.5, 0.0)
     }
 
-    fn ray_color(ray: &Ray, depth: u32, world: &HittableList) -> Color {
+    fn ray_color(ray: &Ray, depth: u32, world: &HittableList, rng: &mut SmallRng) -> Color {
         if depth <= 0 {return Color(0.,0.,0.)}
         
         // Low bound to fix shadow acne
@@ -220,8 +218,8 @@ impl Camera {
                 return *reflectance * (rec.normal + Color(1., 1., 1.));
             }
 
-            if let Some(ScatterContext{scattered, attenuation}) = rec.material.scatter(ray, &rec) {
-                return attenuation * Self::ray_color(&scattered, depth-1, world);
+            if let Some(ScatterContext{scattered, attenuation}) = rec.material.scatter(ray, &rec, rng) {
+                return attenuation * Self::ray_color(&scattered, depth-1, world, rng);
             }
             return Color(0.,0.,0.);
         
