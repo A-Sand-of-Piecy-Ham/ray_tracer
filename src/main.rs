@@ -14,7 +14,6 @@ use core::Color;
 use core::util::*;
 use core::sphere::Sphere;
 use core::hittable_list::HittableList;
-use core::write_color;
 use std::cell::RefCell;
 use std::io::{BufWriter, Write};
 use std::rc::Rc;
@@ -118,7 +117,8 @@ fn main() {
     let camera = cam_builder.build();
     // let camera = Camera::new_builder(aspect_ratio, image_width, max_bounces + 1, anti_aliasing, 90.0, lookat, lookfrom).build();
 
-    camera.render(&world);
+    // Hard-coded until the scene parser exists; the spec takes the name from the png line.
+    camera.render(&world).save("out.png").expect("failed to write out.png");
 
     // Render
 

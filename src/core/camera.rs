@@ -3,8 +3,8 @@
 
 use std::cell::RefCell;
 use std::f32::INFINITY;
-use std::io::{BufWriter, Write};
 
+use image::RgbaImage;
 use indicatif::ProgressBar;
 use rand::rngs::SmallRng;
 use rand::Rng;
@@ -16,7 +16,7 @@ use super::hittable::HitRecord;
 use super::material::Material;
 use super::{hittable_list::HittableList, Vec3};
 
-use super::{write_color, Interval, Ray, Vec3 as Point3};
+use super::{to_rgba8, Interval, Ray, Vec3 as Point3};
 
 use super::Color;
 use super::unit_vector;
@@ -176,29 +176,19 @@ impl Camera {
         CameraBuilder{aspect_ratio, image_width, anti_aliasing, max_depth, vfov, lookfrom, lookat, vup}
     }
 
-    pub fn render(&self, world: &HittableList) {
-        let num_samples = match self.anti_aliasing {
-            AntiAliasing::None => 1,
-            AntiAliasing::RandomSamples(num, _) => num 
-        };
+    /// Renders `world` into an RGBA image, one `sample` per pixel.
+    pub fn render(&self, world: &HittableList) -> RgbaImage {
         let bar = ProgressBar::new((self.image_height*self.image_width) as u64);
+        let mut image = RgbaImage::new(self.image_width as u32, self.image_height as u32);
 
-        let mut out = BufWriter::new(std::io::stdout());
-
-        // println!("P3\n{self.image_width} {self.image_height}\n255\n");
-        writeln!(&mut out, "P3\n{} {}\n255\n", self.image_width, self.image_height).unwrap();
-
-        for j in 0..self.image_height {
-            bar.inc(self.image_width as u64);
-            for i in 0..self.image_width {
-
-                let pixel_color = self.anti_aliasing.sample(i, j, self, world);
-
-                write_color(&mut out, &pixel_color).unwrap();
-
-            }
+        for (i, j, pixel) in image.enumerate_pixels_mut() {
+            let pixel_color = self.anti_aliasing.sample(i as usize, j as usize, self, world);
+            // Every ray currently hits geometry or the sky, so coverage is always full.
+            *pixel = to_rgba8(pixel_color, 1.0);
+            bar.inc(1);
         }
         bar.finish();
+        image
     }
 
 

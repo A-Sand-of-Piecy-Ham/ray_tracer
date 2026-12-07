@@ -7,7 +7,9 @@ The current setup is prepared to add more geometry types through dynamic dispatc
 
 # To Run
 
-This is meant to be ran in the terminal by piping output into a .ppm file as such:
-`./raytracer > img.ppm`
+```
+make build
+make run file=scene.txt
+```
 
-It is designed to be compiled in release. Running the less optimized debug compilation is much much slower.
+This writes the render to `out.png`. The Makefile builds in release; a debug build is much, much slower.

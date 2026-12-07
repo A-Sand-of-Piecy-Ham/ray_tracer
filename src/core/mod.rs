@@ -15,7 +15,7 @@ pub mod camera;
 pub mod util;
 
 pub use vec3::{Vec3, unit_vector, dot};
-pub use color::{write_color, Color};
+pub use color::{to_rgba8, Color};
 pub use ray::{Ray};
 pub use interval::Interval;
 
